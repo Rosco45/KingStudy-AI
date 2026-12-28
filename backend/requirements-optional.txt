@@ -1,0 +1,5 @@
+# Moteur local llama.cpp (necessite un compilateur C++ ou wheel precompile)
+llama-cpp-python>=0.3.0
+# Base vectorielle locale (optionnelle, fallback numpy integre par defaut)
+chromadb>=0.5.0
+faiss-cpu>=1.8.0
