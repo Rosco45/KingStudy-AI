@@ -294,15 +294,13 @@ def generate_install_deploy_manual():
         st,
     )
 
-    story.append(Paragraph("4.2 Étape 2 — Déployer le Backend (Render / Railway / Fly.io / VPS Docker)", st["h2"]))
-    _add_bullets(
-        story,
-        [
-            "Créez un nouveau service Web Docker pointant sur votre dépôt GitHub (Dockerfile : <code>backend/Dockerfile</code>, port exposé : <code>8000</code>).",
-            "Montez un <b>disque persistant (Volume)</b> sur <code>/app/data</code> pour conserver la base SQLite et les cours PDF.",
-            "Ajoutez les variables d'environnement suivantes :",
-        ],
-        st,
+    story.append(Paragraph("4.2 Étape 2 — Déployer le Backend persistant (selon l'hébergeur choisi)", st["h2"]))
+    story.append(
+        Paragraph(
+            "Le backend FastAPI doit disposer d'un stockage persistant monté sur <code>/app/data</code> pour conserver SQLite et les PDF. "
+            "Configurez toujours ces variables d'environnement :",
+            st["body"],
+        )
     )
     story.append(
         _styled_table(
@@ -317,6 +315,46 @@ def generate_install_deploy_manual():
         )
     )
     story.append(Spacer(1, 6))
+
+    story.append(Paragraph("<b>Option A — Render (interface graphique simple) :</b>", st["body"]))
+    _add_bullets(
+        story,
+        [
+            "Sur <b>render.com</b> : <i>New +</i> → <i>Web Service</i> → sélectionnez votre dépôt GitHub.",
+            "<b>Language / Runtime</b> : choisissez <b>Docker</b> et indiquez <code>backend/Dockerfile</code> comme Dockerfile Path (Docker Build Context : <code>.</code>).",
+            "Dans l'onglet <b>Disks</b> (plan Starter requis pour disque persistant) : cliquez sur <i>Add Disk</i> avec Mount Path = <code>/app/data</code> (1 Go+).",
+            "Dans <b>Environment</b> : ajoutez les 4 variables du tableau ci-dessus, puis cliquez sur <i>Create Web Service</i>.",
+            "Notez l'URL obtenue (ex. <code>https://kingstudy-api.onrender.com</code>).",
+        ],
+        st,
+    )
+
+    story.append(Paragraph("<b>Option B — Railway :</b>", st["body"]))
+    _add_bullets(
+        story,
+        [
+            "Sur <b>railway.app</b> : <i>New Project</i> → <i>Deploy from GitHub repo</i> → sélectionnez <b>KingStudy-AI</b>.",
+            "Dans <b>Settings → Build</b> : définissez <i>Dockerfile Path</i> sur <code>backend/Dockerfile</code>.",
+            "Dans l'onglet du service : faites un clic droit (ou <i>+ New → Volume</i>) et montez un volume sur <code>/app/data</code>.",
+            "Dans <b>Variables</b> : ajoutez les 4 variables d'environnement.",
+            "Dans <b>Settings → Networking</b> : cliquez sur <i>Generate Domain</i> (port <code>8000</code>) pour obtenir votre URL HTTPS.",
+        ],
+        st,
+    )
+
+    story.append(Paragraph("<b>Option C — Fly.io (via CLI flyctl) :</b>", st["body"]))
+    _add_code(
+        story,
+        "flyctl auth login\nflyctl launch --dockerfile backend/Dockerfile --no-deploy\nflyctl volumes create kingstudy_data --size 1 --region cdg\n# Ajoutez dans fly.toml :\n# [mounts]\n#   source = \"kingstudy_data\"\n#   destination = \"/app/data\"\nflyctl secrets set KINGSTUDY_ACCESS_PASSWORD=MonCodeSecret2026 KINGSTUDY_GEMINI_API_KEY=AIzaSy... KINGSTUDY_EXTRA_CORS_ORIGINS=https://votre-app.vercel.app KINGSTUDY_DEFAULT_AI_PROVIDER=gemini\nflyctl deploy",
+        st,
+    )
+
+    story.append(Paragraph("<b>Option D — VPS Linux (OVH, Hetzner, DigitalOcean) avec Docker :</b>", st["body"]))
+    _add_code(
+        story,
+        "git clone https://github.com/VOTRE_COMPTE/KingStudy-AI.git && cd KingStudy-AI\ndocker build -f backend/Dockerfile -t kingstudy-backend .\ndocker run -d --name kingstudy-api --restart unless-stopped -p 8000:8000 \\\n  -v $(pwd)/data:/app/data \\\n  -e KINGSTUDY_ACCESS_PASSWORD=MonCodeSecret2026 \\\n  -e KINGSTUDY_GEMINI_API_KEY=AIzaSy... \\\n  -e KINGSTUDY_EXTRA_CORS_ORIGINS=https://votre-app.vercel.app \\\n  -e KINGSTUDY_DEFAULT_AI_PROVIDER=gemini \\\n  kingstudy-backend\n# Placez ensuite Caddy ou Nginx devant le port 8000 pour le HTTPS automatique.",
+        st,
+    )
 
     story.append(Paragraph("4.3 Étape 3 — Importer et déployer le Frontend sur Vercel", st["h2"]))
     _add_bullets(
