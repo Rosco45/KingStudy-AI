@@ -93,8 +93,9 @@ class GroqProvider(AIProvider):
             "temperature": temperature,
             "max_tokens": max_tokens,
         }
-        if json_mode:
-            payload["response_format"] = {"type": "json_object"}
+        # Note: Groq's strict response_format={"type": "json_object"} often returns HTTP 400
+        # on reasoning/OSS models or long outputs; our Pydantic + _repair_json_text pipeline
+        # handles JSON extraction and validation reliably without triggering 400s.
 
         try:
             async with httpx.AsyncClient(timeout=60.0) as client:
