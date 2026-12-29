@@ -20,13 +20,9 @@ class GroqProvider(AIProvider):
     name = "groq"
     BASE_URL = "https://api.groq.com/openai/v1"
 
-    def __init__(self, api_key: str = "", model: str = "llama-3.3-70b-versatile"):
+    def __init__(self, api_key: str = "", model: str = "openai/gpt-oss-20b"):
         self.api_key = api_key.strip()
-        self.model = (
-            model.strip()
-            if model and any(k in model for k in ("llama", "qwen", "mixtral", "gemma"))
-            else "llama-3.3-70b-versatile"
-        )
+        self.model = model.strip() or "openai/gpt-oss-20b"
 
     async def list_models(self) -> list[str]:
         if not self.api_key:
