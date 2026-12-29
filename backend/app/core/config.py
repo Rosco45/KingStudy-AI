@@ -43,6 +43,7 @@ class Settings(BaseSettings):
 
     # Default AI configuration
     DEFAULT_AI_PROVIDER: str = "llamacpp"
+    DEFAULT_AI_MODEL: str = ""
     DEFAULT_OLLAMA_URL: str = "http://127.0.0.1:11434"
     DEFAULT_OLLAMA_MODEL: str = "qwen3:4b"
     DEFAULT_EMBEDDING_MODEL: str = "nomic-embed-text"

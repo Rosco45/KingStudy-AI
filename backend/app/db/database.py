@@ -58,12 +58,21 @@ def init_db() -> None:
     with SessionLocal() as db:
         existing = db.query(models.Setting).first()
         if not existing:
+            default_model = app_settings.DEFAULT_AI_MODEL
+            if not default_model:
+                if app_settings.DEFAULT_AI_PROVIDER == "groq":
+                    default_model = "openai/gpt-oss-20b"
+                elif app_settings.DEFAULT_AI_PROVIDER == "gemini":
+                    default_model = "gemini-2.5-flash"
+                else:
+                    default_model = app_settings.DEFAULT_OLLAMA_MODEL
+
             default_setting = models.Setting(
                 id=1,
                 theme="light",
                 language="fr",
                 ai_provider=app_settings.DEFAULT_AI_PROVIDER,
-                ai_model=app_settings.DEFAULT_OLLAMA_MODEL,
+                ai_model=default_model,
                 ollama_url=app_settings.DEFAULT_OLLAMA_URL,
                 lmstudio_url=app_settings.DEFAULT_LMSTUDIO_URL,
                 llamacpp_model_path="",
