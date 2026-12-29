@@ -3,6 +3,7 @@
 import pytest
 from app.core.config import app_settings
 from app.providers.gemini_provider import GeminiProvider
+from app.providers.groq_provider import GroqProvider
 
 
 def test_auth_disabled_by_default(test_client):
@@ -36,3 +37,11 @@ async def test_gemini_provider_status_missing_key():
     st = await prov.get_status()
     assert st.available is False
     assert "Clé API" in st.message
+
+
+@pytest.mark.asyncio
+async def test_groq_provider_status_missing_key():
+    prov = GroqProvider(api_key="", model="llama-3.3-70b-versatile")
+    st = await prov.get_status()
+    assert st.available is False
+    assert "Groq" in st.message

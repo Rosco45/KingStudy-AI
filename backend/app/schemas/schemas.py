@@ -26,6 +26,7 @@ class SettingOut(BaseModel):
     remote_api_enabled: bool
     remote_api_url: str
     gemini_api_key: str = ""
+    groq_api_key: str = ""
 
     model_config = {"from_attributes": True}
 
@@ -33,7 +34,7 @@ class SettingOut(BaseModel):
 class SettingUpdate(BaseModel):
     theme: Optional[Literal["light", "dark"]] = None
     language: Optional[Literal["fr", "en"]] = None
-    ai_provider: Optional[Literal["llamacpp", "ollama", "lmstudio", "gemini", "remote"]] = None
+    ai_provider: Optional[Literal["llamacpp", "ollama", "lmstudio", "gemini", "groq", "remote"]] = None
     ai_model: Optional[str] = None
     ollama_url: Optional[str] = None
     lmstudio_url: Optional[str] = None
@@ -49,6 +50,7 @@ class SettingUpdate(BaseModel):
     remote_api_enabled: Optional[bool] = None
     remote_api_url: Optional[str] = None
     gemini_api_key: Optional[str] = None
+    groq_api_key: Optional[str] = None
 
 
 # --- Subjects & Folders ---

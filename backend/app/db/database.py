@@ -51,6 +51,9 @@ def init_db() -> None:
         if cols and "gemini_api_key" not in cols:
             conn.execute(text("ALTER TABLE settings ADD COLUMN gemini_api_key VARCHAR(255) DEFAULT ''"))
             conn.commit()
+        if cols and "groq_api_key" not in cols:
+            conn.execute(text("ALTER TABLE settings ADD COLUMN groq_api_key VARCHAR(255) DEFAULT ''"))
+            conn.commit()
 
     with SessionLocal() as db:
         existing = db.query(models.Setting).first()

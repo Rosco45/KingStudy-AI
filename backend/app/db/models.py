@@ -336,4 +336,5 @@ class Setting(Base):
     remote_api_enabled = Column(Boolean, default=False)
     remote_api_url = Column(String(255), default="")
     gemini_api_key = Column(String(255), default="")
+    groq_api_key = Column(String(255), default="")
     updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)

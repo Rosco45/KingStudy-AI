@@ -64,7 +64,7 @@ export interface AppSettings {
   id: number;
   theme: "light" | "dark";
   language: "fr" | "en";
-  ai_provider: "llamacpp" | "ollama" | "lmstudio" | "gemini" | "remote";
+  ai_provider: "llamacpp" | "ollama" | "lmstudio" | "gemini" | "groq" | "remote";
   ai_model: string;
   ollama_url: string;
   lmstudio_url: string;
@@ -80,6 +80,7 @@ export interface AppSettings {
   remote_api_enabled: boolean;
   remote_api_url: string;
   gemini_api_key?: string;
+  groq_api_key?: string;
 }
 
 export interface SubjectItem {

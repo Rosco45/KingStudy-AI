@@ -8,6 +8,7 @@ from app.core.config import app_settings
 from app.db.models import Setting
 from app.providers.base import AIProvider, ProviderStatus
 from app.providers.gemini_provider import GeminiProvider
+from app.providers.groq_provider import GroqProvider
 from app.providers.llamacpp_provider import LlamaCppProvider
 from app.providers.ollama_provider import OllamaProvider
 from app.providers.lmstudio_provider import LMStudioProvider
@@ -51,6 +52,12 @@ def get_provider_from_settings(setting: Setting, provider_override: str | None =
             base_url=setting.lmstudio_url,
             model=setting.ai_model or "local-model",
         )
+    if choice == "groq":
+        key = app_settings.GROQ_API_KEY or getattr(setting, "groq_api_key", "") or ""
+        return GroqProvider(
+            api_key=key,
+            model=setting.ai_model or "llama-3.3-70b-versatile",
+        )
     if choice == "gemini":
         key = app_settings.GEMINI_API_KEY or getattr(setting, "gemini_api_key", "") or ""
         return GeminiProvider(
@@ -80,6 +87,7 @@ async def get_all_providers_status(db: Session) -> dict[str, ProviderStatus]:
     ollama = get_provider_from_settings(setting, "ollama")
     lmstudio = get_provider_from_settings(setting, "lmstudio")
     gemini = get_provider_from_settings(setting, "gemini")
+    groq = get_provider_from_settings(setting, "groq")
     remote = get_provider_from_settings(setting, "remote")
 
     results = await asyncio.gather(
@@ -87,6 +95,7 @@ async def get_all_providers_status(db: Session) -> dict[str, ProviderStatus]:
         ollama.get_status(),
         lmstudio.get_status(),
         gemini.get_status(),
+        groq.get_status(),
         remote.get_status(),
     )
     return {st.provider: st for st in results}

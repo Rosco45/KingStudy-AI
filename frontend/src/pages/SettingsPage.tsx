@@ -132,19 +132,23 @@ export function SettingsPage() {
               value={form.ai_provider || "llamacpp"}
               onChange={(e) => {
                 const next = e.target.value as any;
+                let nextModel = form.ai_model;
+                if (next === "gemini" && !String(nextModel || "").includes("gemini")) {
+                  nextModel = "gemini-2.5-flash";
+                } else if (next === "groq" && !String(nextModel || "").includes("llama")) {
+                  nextModel = "llama-3.3-70b-versatile";
+                }
                 setForm({
                   ...form,
                   ai_provider: next,
-                  ai_model:
-                    next === "gemini" && !String(form.ai_model || "").includes("gemini")
-                      ? "gemini-2.5-flash"
-                      : form.ai_model,
+                  ai_model: nextModel,
                 });
               }}
             >
               <option value="llamacpp">llama.cpp (GGUF local, sans serveur)</option>
               <option value="ollama">Ollama (serveur local)</option>
               <option value="lmstudio">LM Studio (API locale OpenAI)</option>
+              <option value="groq">Groq API (Gratuit sans CB &amp; Ultra-rapide)</option>
               <option value="gemini">Google Gemini API (Rapide — Cloud)</option>
               <option value="remote" disabled>
                 Autre API distante (désactivé)
@@ -252,6 +256,38 @@ export function SettingsPage() {
                 onChange={(e) => setForm({ ...form, lmstudio_url: e.target.value })}
               />
             </div>
+          )}
+
+          {form.ai_provider === "groq" && (
+            <>
+              <div>
+                <label className="mb-1 block text-xs font-medium">
+                  Clé API Groq gratuite (console.groq.com, optionnelle si définie sur serveur)
+                </label>
+                <Input
+                  type="password"
+                  placeholder="gsk_..."
+                  value={form.groq_api_key || ""}
+                  onChange={(e) => setForm({ ...form, groq_api_key: e.target.value })}
+                />
+              </div>
+              <div className="flex flex-wrap items-end gap-2">
+                {["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "qwen/qwen3-32b"].map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setForm({ ...form, ai_model: m })}
+                    className={`rounded-lg border px-2.5 py-1.5 text-xs ${
+                      form.ai_model === m
+                        ? "border-[#6D5DFC] bg-[#6D5DFC]/10 text-[#6D5DFC]"
+                        : "border-slate-200 dark:border-slate-700"
+                    }`}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+            </>
           )}
 
           {form.ai_provider === "gemini" && (

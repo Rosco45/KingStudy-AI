@@ -33,8 +33,9 @@ class Settings(BaseSettings):
     # Optional access password when deploying online (empty = disabled for local mode)
     ACCESS_PASSWORD: str = ""
 
-    # Optional server-side Gemini API key (Google AI Studio)
+    # Optional server-side cloud API keys
     GEMINI_API_KEY: str = ""
+    GROQ_API_KEY: str = ""
 
     # File upload limits
     MAX_UPLOAD_SIZE_MB: int = 100
