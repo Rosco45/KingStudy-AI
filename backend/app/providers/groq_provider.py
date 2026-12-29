@@ -59,13 +59,14 @@ class GroqProvider(AIProvider):
                     "https://console.groq.com et renseignez-la dans Paramètres ou via KINGSTUDY_GROQ_API_KEY."
                 ),
             )
+        models = await self.list_models()
         return ProviderStatus(
             provider=self.name,
             available=True,
             installed=True,
             running=True,
             active_model=self.model,
-            models=GROQ_MODELS,
+            models=models,
             message=f"Groq prêt ({self.model})",
         )
 
@@ -123,6 +124,9 @@ class GroqProvider(AIProvider):
                         detail = resp.json().get("error", {}).get("message", resp.text)
                     except Exception:
                         detail = resp.text
+                    if resp.status_code == 404:
+                        avail = await self.list_models()
+                        detail = f"{detail} — Modèles disponibles sur votre clé : {', '.join(avail[:8])}"
                     raise AIProviderError(f"Erreur Groq ({resp.status_code}) : {detail}")
                 resp.raise_for_status()
                 content = resp.json()["choices"][0]["message"]["content"]

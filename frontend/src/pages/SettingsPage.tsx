@@ -272,7 +272,10 @@ export function SettingsPage() {
                 />
               </div>
               <div className="flex flex-wrap items-end gap-2">
-                {["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "qwen/qwen3-32b"].map((m) => (
+                {(health?.providers?.groq?.models?.length
+                  ? health.providers.groq.models
+                  : ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "qwen/qwen3-32b"]
+                ).map((m) => (
                   <button
                     key={m}
                     type="button"
