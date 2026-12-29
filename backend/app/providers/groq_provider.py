@@ -98,23 +98,33 @@ class GroqProvider(AIProvider):
 
         try:
             async with httpx.AsyncClient(timeout=60.0) as client:
-                task = asyncio.create_task(
-                    client.post(
-                        f"{self.BASE_URL}/chat/completions",
-                        headers={"Authorization": f"Bearer {self.api_key}"},
-                        json=payload,
+                for rate_attempt in range(2):
+                    task = asyncio.create_task(
+                        client.post(
+                            f"{self.BASE_URL}/chat/completions",
+                            headers={"Authorization": f"Bearer {self.api_key}"},
+                            json=payload,
+                        )
                     )
-                )
-                while not task.done():
-                    if cancel_event and cancel_event.is_set():
-                        task.cancel()
-                        raise AICancellationError("Génération annulée par l'utilisateur.")
-                    await asyncio.sleep(0.1)
-                resp = await task
-                if resp.status_code == 429:
-                    raise AIProviderError(
-                        "Limite temporaire de requêtes Groq atteinte. Réessayez dans quelques secondes."
-                    )
+                    while not task.done():
+                        if cancel_event and cancel_event.is_set():
+                            task.cancel()
+                            raise AICancellationError("Génération annulée par l'utilisateur.")
+                        await asyncio.sleep(0.1)
+                    resp = await task
+                    if resp.status_code == 429:
+                        retry_after = float(resp.headers.get("retry-after", "0") or 0)
+                        try:
+                            err_msg = resp.json().get("error", {}).get("message", "")
+                        except Exception:
+                            err_msg = ""
+                        if rate_attempt == 0 and 0 < retry_after <= 15:
+                            await asyncio.sleep(retry_after + 0.5)
+                            continue
+                        raise AIProviderError(
+                            f"Limite Groq atteinte ({self.model}) : {err_msg or 'réessayez dans quelques secondes.'}"
+                        )
+                    break
                 if resp.status_code in (400, 401, 403, 404):
                     try:
                         detail = resp.json().get("error", {}).get("message", resp.text)

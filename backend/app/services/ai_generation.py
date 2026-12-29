@@ -82,7 +82,7 @@ async def generate_validated_json(
             system_prompt=f"{system_prompt}\n/no_think",
             json_mode=True,
             temperature=0.15,
-            max_tokens=1600,
+            max_tokens=2048,
             cancel_event=cancel_event,
         )
         repaired = _repair_json_text(raw)
