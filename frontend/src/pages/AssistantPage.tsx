@@ -98,7 +98,7 @@ export function AssistantPage() {
   };
 
   return (
-    <div className="flex h-[calc(100vh-8rem)] flex-col gap-4">
+    <div className="flex min-h-[calc(100vh-8rem)] flex-col gap-4 lg:h-[calc(100vh-8rem)]">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Assistant pédagogique RAG</h1>
@@ -137,7 +137,7 @@ export function AssistantPage() {
 
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-4">
         {/* Conversations sidebar */}
-        <Card className="overflow-y-auto space-y-2">
+        <Card className="max-h-40 overflow-y-auto space-y-2 lg:max-h-none">
           <div className="text-xs font-semibold text-slate-500">Historique</div>
           {conversations.map((c) => (
             <div key={c.id} className="flex items-center gap-1">

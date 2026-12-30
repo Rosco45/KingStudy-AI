@@ -17,7 +17,8 @@ import { Button, Card, Input } from "@/components/ui/primitives";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient();
-  const { theme, language, setTheme, setLanguage, toggleSidebar } = useAppStore();
+  const { theme, language, setTheme, setLanguage, toggleSidebar, setMobileMenuOpen, mobileMenuOpen } =
+    useAppStore();
   const labels = t(language);
 
   const [passwordInput, setPasswordInput] = useState("");
@@ -103,21 +104,30 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#F8FAFC] text-slate-900 dark:bg-[#0F172A] dark:text-slate-100">
+    <div className="flex min-h-screen overflow-x-hidden bg-[#F8FAFC] text-slate-900 dark:bg-[#0F172A] dark:text-slate-100">
       <Sidebar health={health} />
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Topbar */}
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/85 px-6 backdrop-blur dark:border-slate-800 dark:bg-slate-900/85">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur sm:px-6 dark:border-slate-800 dark:bg-slate-900/85">
+          <div className="flex items-center gap-3 min-w-0">
             <button
-              onClick={toggleSidebar}
+              onClick={() => {
+                if (window.innerWidth < 768) {
+                  setMobileMenuOpen(!mobileMenuOpen);
+                } else {
+                  toggleSidebar();
+                }
+              }}
               className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
               aria-label="Toggle menu"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <span className="hidden text-sm font-medium text-slate-500 sm:inline dark:text-slate-400">
+            <span className="truncate text-sm font-bold text-slate-900 md:hidden dark:text-white">
+              KingStudy AI
+            </span>
+            <span className="hidden text-sm font-medium text-slate-500 md:inline dark:text-slate-400">
               Plateforme d'analyse de cours & révision interactive
             </span>
           </div>
@@ -159,7 +169,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        <main className="flex-1 p-6">{children}</main>
+        <main className="flex-1 p-4 sm:p-6">{children}</main>
       </div>
     </div>
   );
